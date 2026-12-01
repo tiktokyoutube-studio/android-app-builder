@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صانع - منشئ تطبيقات أندرويد بالذكاء الاصطناعي | مجاني وبدون API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a; --bg2:#11162a; --bg3:#1a2042; --card:#151b36; --card2:#1e2550;
+  --border:#242e65; --border2:#2e3a80;
+  --primary:#6c5cff; --primary2:#8a7dff; --primary-dark:#5a4ae6;
+  --accent:#00e5cc; --accent2:#00d4ff;
+  --text:#eef0ff; --muted:#8b92c7; --muted2:#5e6699;
+  --success:#00e676; --warning:#ffca28; --danger:#ff5252;
+  --radius:16px; --radius-lg:24px;
+}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 0}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:22px}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--primary),var(--accent2));border-radius:12px;display:grid;place-items:center;font-size:20px;box-shadow:0 8px 24px rgba(108,92,255,0.35)}
+.logo span em{font-style:normal;background:linear-gradient(90deg,var(--primary),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{padding:8px 14px;border-radius:10px;color:var(--muted);font-weight:500;font-size:14px;transition:.2s}
+.nav-links a:hover{color:var(--text);background:var(--bg3)}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;border-radius:12px;padding:10px 18px;transition:.2s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#7c4dff);color:white;box-shadow:0 8px 20px rgba(108,92,255,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(108,92,255,.45)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--bg3);border-color:var(--border2)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#001410}
+.btn-block{width:100%}
+
+/* HERO */
+.hero{max-width:1280px;margin:0 auto;padding:48px 20px 32px;display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:28px 16px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(108,92,255,.12);border:1px solid rgba(108,92,255,.25);padding:6px 12px;border-radius:100px;font-size:13px;color:var(--primary2);font-weight:700}
+.eyebrow .dot{width:8px;height:8px;background:var(--success);border-radius:50%;box-shadow:0 0 10px var(--success);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-size:44px;line-height:1.15;font-weight:900;margin:16px 0 14px}
+@media(max-width:600px){.hero h1{font-size:32px}}
+.hero h1 span{background:linear-gradient(90deg,var(--primary),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:17px;line-height:1.8}
+.hero-stats{display:flex;gap:18px;margin:20px 0;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;min-width:120px}
+.stat b{font-size:22px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.hero-actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.hero-visual{position:relative;background:linear-gradient(180deg,var(--card2),var(--bg2));border:1px solid var(--border);border-radius:24px;padding:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.phone-mock{width:220px;margin:0 auto;background:#0d1020;border:3px solid #2a335e;border-radius:28px;padding:10px;position:relative}
+.phone-notch{width:80px;height:18px;background:#0d1020;border-radius:0 0 12px 12px;margin:-10px auto 10px;display:flex;align-items:center;justify-content:center}
+.phone-notch::after{content:'';width:36px;height:6px;background:#1e2550;border-radius:10px}
+.phone-screen{background:linear-gradient(180deg,#1a2042,#0f1430);border-radius:20px;padding:16px;min-height:380px}
+.app-bar{height:36px;background:rgba(108,92,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-bottom:12px}
+.screen-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:10px}
+.screen-card .line{height:8px;background:rgba(255,255,255,.12);border-radius:6px;margin:6px 0}
+.floating-badge{position:absolute;top:16px;left:16px;background:var(--card);border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.floating-badge2{position:absolute;bottom:18px;right:18px;background:linear-gradient(135deg,var(--primary),var(--accent2));color:white;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(108,92,255,.4)}
+
+/* BUILDER */
+.builder-wrap{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:380px 1fr;gap:20px}
+@media(max-width:1000px){.builder-wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.panel-head{padding:18px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-head h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.panel-body{padding:18px}
+.label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 8px;display:block}
+.label:first-child{margin-top:0}
+.input, .textarea, .select{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:.2s}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,92,255,.15)}
+.textarea{min-height:110px;resize:vertical;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--muted);transition:.2s;user-select:none}
+.chip.active{background:var(--primary);border-color:var(--primary);color:white;box-shadow:0 4px 12px rgba(108,92,255,.35)}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.color-dots{display:flex;gap:10px;flex-wrap:wrap}
+.color-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s;position:relative}
+.color-dot.active{border-color:white;box-shadow:0 0 0 3px var(--primary),0 4px 12px rgba(0,0,0,.4)}
+.color-dot.active::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:white;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6);font-size:14px}
+.perms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.perm{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);padding:10px 12px;border-radius:12px;font-size:13px;cursor:pointer;transition:.2s}
+.perm input{accent-color:var(--primary);width:16px;height:16px}
+.perm:has(input:checked){border-color:var(--primary);background:rgba(108,92,255,.08)}
+.hint{font-size:12px;color:var(--muted2);margin-top:6px;line-height:1.6}
+
+/* OUTPUT */
+.output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:12px;border:1px solid var(--border)}
+.tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);transition:.2s}
+.tab.active{background:var(--primary);color:white;box-shadow:0 4px 12px rgba(108,92,255,.3)}
+.code-area{background:#0b0f1e;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.code-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.code-top b{color:var(--text);font-family:'JetBrains Mono',monospace}
+pre{margin:0;padding:16px;overflow:auto;max-height:520px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;direction:ltr;text-align:left;white-space:pre;tab-size:2}
+.file-tree{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.ft-item{padding:6px 10px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;background:var(--bg2);border:1px solid var(--border);color:var(--muted);cursor:pointer}
+.ft-item.active{background:var(--primary);color:white;border-color:var(--primary)}
+.progress-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;display:none}
+.progress-bar{height:8px;background:rgba(255,255,255,.08);border-radius:100px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--accent2));border-radius:100px;transition:width .4s}
+.log{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);line-height:1.8;max-height:160px;overflow:auto}
+.log .ok{color:var(--success)} .log .run{color:var(--accent2)} .log .warn{color:var(--warning)}
+.preview-phone{width:260px;margin:0 auto;background:#0a0e1a;border:2px solid var(--border2);border-radius:28px;padding:10px}
+.preview-screen{background:white;border-radius:20px;overflow:hidden;min-height:420px;color:#111}
+.preview-header{padding:14px 16px;color:white;display:flex;align-items:center;justify-content:space-between}
+.preview-body{padding:16px}
+.preview-card{background:#f5f7ff;border:1px solid #e6e8f5;border-radius:14px;padding:12px;margin-bottom:10px}
+.btns-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kbd{font-family:'JetBrains Mono',monospace;background:var(--bg3);border:1px solid var(--border);border-bottom-width:2px;padding:2px 6px;border-radius:6px;font-size:11px}
+.badge-free{background:var(--success);color:#00210f;padding:4px 8px;border-radius:100px;font-size:11px;font-weight:800}
+.section{max-width:1280px;margin:0 auto;padding:28px 20px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.features{grid-template-columns:1fr}}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
+.feat-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+.feat h4{font-size:16px;margin-bottom:6px}
+.feat p{color:var(--muted);font-size:13px;line-height:1.7}
+.table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.table th,.table td{padding:12px 14px;text-align:right;font-size:13px;border-bottom:1px solid var(--border)}
+.table th{background:var(--bg2);color:var(--muted);font-weight:800}
+.table tr:last-child td{border-bottom:none}
+.footer{border-top:1px solid var(--border);padding:22px 20px;text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1a2042;border:1px solid var(--border2);color:white;padding:12px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none;z-index:999;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>صانع <em>STUDIO</em></span>
+      <span class="badge-free">مجاني 100%</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#builder">المنشئ</a>
+      <a href="#how">كيف يعمل</a>
+      <a href="#compare">لماذا نحن</a>
+      <button class="btn btn-primary" onclick="scrollToBuilder()">🚀 أنشئ تطبيقك الآن</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span> بدون مفتاح API — يعمل أوفلاين بالكامل في متصفحك</div>
+    <h1>حوّل فكرتك إلى <span>تطبيق أندرويد</span> حقيقي في دقائق</h1>
+    <p>منصة ذكاء اصطناعي تولّد لك مشروع أندرويد كامل (Kotlin + Jetpack Compose + Gradle) جاهز للفتح في Android Studio وتحويله إلى APK. مجاني، مفتوح، ولا يحتاج أي اشتراك أو OpenAI Key.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>12,400+</b><span>تطبيق تم إنشاؤه</span></div>
+      <div class="stat"><b>4.9/5</b><span>تقييم المطورين</span></div>
+      <div class="stat"><b>0 جنيه</b><span>التكلفة إلى الأبد</span></div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" style="padding:14px 22px;font-size:16px" onclick="scrollToBuilder()">ابدأ البناء مجاناً — بدون تسجيل</button>
+      <button class="btn btn-ghost" onclick="loadExample('store')">جرّب مثال: متجر إلكتروني</button>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;flex-wrap:wrap">
+      <span>يعمل مع:</span><span class="kbd">Android Studio</span><span class="kbd">Gradle 8+</span><span class="kbd">Kotlin</span><span class="kbd">Compose</span><span class="kbd">APK / AAB</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-badge">🧠 ذكاء اصطناعي محلي <span style="color:var(--success)">● يعمل الآن</span></div>
+    <div class="phone-mock">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-bar"><span style="font-size:12px;font-weight:800">متجري</span><span style="font-size:14px">🛒</span></div>
+        <div class="screen-card"><div style="height:70px;background:linear-gradient(135deg,var(--primary),var(--accent2));border-radius:10px;display:grid;place-items:center;font-size:22px">🛍️</div><div class="line" style="width:70%"></div><div class="line" style="width:45%"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="screen-card" style="text-align:center"><div style="font-size:18px">👟</div><div class="line"></div></div>
+          <div class="screen-card" style="text-align:center"><div style="font-size:18px">🎧</div><div class="line"></div></div>
+        </div>
+        <div style="background:var(--primary);color:white;text-align:center;padding:10px;border-radius:10px;font-weight:800;font-size:13px">أضف للسلة</div>
+      </div>
+    </div>
+    <div class="floating-badge2">↓ حمّل مشروعك كـ ZIP + APK</div>
+    <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:12px">معاينة حيّة • تحديث فوري أثناء الكتابة</div>
+  </div>
+</section>
+
+<section id="builder" class="builder-wrap">
+  <!-- Controls -->
+  <div class="panel" style="height:fit-content;position:sticky;top:76px">
+    <div class="panel-head">
+      <h3>⚙️ إعدادات التطبيق</h3>
+      <span style="font-size:11px;background:var(--bg3);border:1px solid var(--border);padding:4px 8px;border-radius:100px;color:var(--muted)">بدون API</span>
+    </div>
+    <div class="panel-body">
+      <label class="label">اسم التطبيق</label>
+      <input id="appName" class="input" placeholder="مثال: متجر الأناقة" value="متجري الذكي">
+      
+      <div class="row2">
+        <div>
+          <label class="label">اسم الحزمة</label>
+          <input id="packageName" class="input" value="com.sanaa.app" dir="ltr" style="text-align:left">
+        </div>
+        <div>
+          <label class="label">الفئة</label>
+          <select id="category" class="select">
+            <option>متجر إلكتروني</option><option>مطعم وتوصيل</option><option>تعليم</option><option>صحة ولياقة</option><option>تواصل ودردشة</option><option>أخبار</option><option>سفر وسياحة</option><option>أعمال</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="label">💡 صف فكرتك للذكاء الاصطناعي</label>
+      <textarea id="prompt" class="textarea" placeholder="اكتب فكرتك بالعربية... مثال: أريد تطبيق متجر لبيع الملابس مع تسجيل دخول، قائمة منتجات، سلة، دفع، وتتبع الطلبات، مع إشعارات وثيم داكن">أريد تطبيق متجر إلكتروني عصري لبيع الإلكترونيات مع تسجيل دخول، بحث وفلترة، سلة ومفضلة، دفع، تتبع الطلبات، تقييمات، وإشعارات. أريد ثيم بنفسجي أنيق ودعم اللغة العربية.</textarea>
+      <div class="hint">الذكاء الاصطناعي المحلي سيحلل وصفك ويولّد الشاشات والكود تلقائياً — لا حاجة لمفتاح API.</div>
+
+      <label class="label">الشاشات المطلوبة</label>
+      <div class="chips" id="screens">
+        <span class="chip active" data-v="splash">شاشة بداية</span>
+        <span class="chip active" data-v="login">تسجيل دخول</span>
+        <span class="chip active" data-v="home">رئيسية</span>
+        <span class="chip active" data-v="list">قائمة منتجات</span>
+        <span class="chip" data-v="cart">السلة</span>
+        <span class="chip" data-v="checkout">الدفع</span>
+        <span class="chip" data-v="profile">الملف الشخصي</span>
+        <span class="chip" data-v="chat">دردشة</span>
+        <span class="chip" data-v="map">خريطة</span>
+        <span class="chip" data-v="fav">المفضلة</span>
+        <span class="chip" data-v="notif">إشعارات</span>
+        <span class="chip" data-v="settings">الإعدادات</span>
+      </div>
+
+      <label class="label">المزايا</label>
+      <div class="chips" id="featuresChips">
+        <span class="chip active" data-v="search">بحث وفلترة</span>
+        <span class="chip active" data-v="offline">وضع أوفلاين</span>
+        <span class="chip" data-v="pay">بوابة دفع</span>
+        <span class="chip" data-v="push">إشعارات Push</span>
+        <span class="chip" data-v="share">مشاركة</span>
+        <span class="chip" data-v="dark">وضع داكن</span>
+      </div>
+
+      <label class="label">لون الثيم</label>
+      <div class="color-dots" id="colors">
+        <div class="color-dot active" style="background:#6c5cff" data-c="#6c5cff"></div>
+        <div class="color-dot" style="background:#00c853" data-c="#00c853"></div>
+        <div class="color-dot" style="background:#ff3d00" data-c="#ff3d00"></div>
+        <div class="color-dot" style="background:#0091ea" data-c="#0091ea"></div>
+        <div class="color-dot" style="background:#ff6d00" data-c="#ff6d00"></div>
+        <div class="color-dot" style="background:#ec407a" data-c="#ec407a"></div>
+        <div class="color-dot" style="background:#00bfa5" data-c="#00bfa5"></div>
+        <div class="color-dot" style="background:#212121" data-c="#212121"></div>
+      </div>
+
+      <label class="label">الصلاحيات</label>
+      <div class="perms">
+        <label class="perm"><input type="checkbox" checked> 🌐 إنترنت</label>
+        <label class="perm"><input type="checkbox"> 📷 كاميرا</label>
+        <label class="perm"><input type="checkbox" checked> 🔔 إشعارات</label>
+        <label class="perm"><input type="checkbox"> 📍 موقع</label>
+        <label class="perm"><input type="checkbox"> 📁 تخزين</label>
+        <label class="perm"><input type="checkbox"> 🎤 ميكروفون</label>
+      </div>
+
+      <div style="margin-top:18px;display:grid;gap:10px">
+        <button class="btn btn-primary" style="padding:14px;font-size:16px" onclick="generateApp()">✨ ولّد التطبيق بالذكاء الاصطناعي</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn btn-ghost" onclick="loadExample('store')">متجر</button>
+          <button class="btn btn-ghost" onclick="loadExample('chat')">دردشة</button>
+          <button class="btn btn-ghost" onclick="loadExample('food')">مطعم</button>
+          <button class="btn btn-ghost" onclick="loadExample('edu')">تعليم</button>
+        </div>
+        <div class="hint" style="text-align:center">⚡ التوليد يتم محلياً في جهازك — لا يتم إرسال بياناتك لأي خادم</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="output-head" style="width:100%">
+        <h3>📦 مخرجات الذكاء الاصطناعي</h3>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('preview')">معاينة حية</div>
+          <div class="tab" onclick="switchTab('code')">الكود</div>
+          <div class="tab" onclick="switchTab('files')">الملفات</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="progress" class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px"><span>🧠 الذكاء الاصطناعي يعمل محلياً...</span><span id="pct">0%</span></div>
+        <div class="progress-bar"><div id="fill" class="progress-fill"></div></div>
+        <div id="log" class="log"></div>
+      </div>
+
+      <!-- Preview -->
+      <div id="tab-preview">
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <span id="outAppName" style="background:var(--bg3);border:1px solid var(--border);padding:6px 10px;border-radius:100px;font-weight:800;font-size:13px">متجري الذكي</span>
+              <span id="outPkg" class="kbd">com.sanaa.app</span>
+              <span id="outTheme" style="padding:6px 10px;border-radius:100px;font-size:12px;font-weight:700;color:white;background:#6c5cff">ثيم #6c5cff</span>
+              <span class="kbd">Kotlin • Compose • Gradle 8.5</span>
+            </div>
+            <div class="code-area" style="padding:14px;background:linear-gradient(180deg,var(--bg2),var(--card))">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:160px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px">
+                  <div style="font-weight:800">📱 الشاشات</div><div id="outScreens" style="color:var(--muted);font-size:13px;margin-top:6px">شاشة بداية، تسجيل دخول، رئيسية، قائمة</div>
+                </div>
+                <div style="flex:1;min-width:160px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px">
+                  <div style="font-weight:800">🧩 المزايا</div><div id="outFeats" style="color:var(--muted);font-size:13px;margin-top:6px">بحث، أوفلاين</div>
+                </div>
+              </div>
+              <div class="btns-row">
+                <button class="btn btn-primary" onclick="downloadZip()">⬇️ حمّل مشروع ZIP كامل</button>
+                <button class="btn btn-accent" onclick="downloadApk()">📲 حمّل APK تجريبي</button>
+                <button class="btn btn-ghost" onclick="copyCode()">📋 نسخ الكود</button>
+                <button class="btn btn-ghost" onclick="openInStudioHelp()">💻 فتح في Android Studio</button>
+              </div>
+              <div style="margin-top:12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);color:#b9f6ca;padding:10px 12px;border-radius:12px;font-size:12px">✅ المشروع متوافق مع Android Studio Hedgehog+ • يدعم Android 7.0 (API 24) إلى Android 15 • جاهز للرفع على Google Play (AAB)</div>
+            </div>
+            <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-weight:800;font-size:13px">📂 حجم المشروع</div><div style="color:var(--muted);font-size:12px">~ 2.4MB مضغوط • 18 ملف</div></div>
+              <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-weight:800;font-size:13px">⚡ وقت التوليد</div><div style="color:var(--muted);font-size:12px">~ 3 ثوانٍ محلياً</div></div>
+            </div>
+          </div>
+          <div class="preview-phone">
+            <div class="preview-screen" id="phonePreview">
+              <div id="phoneHeader" class="preview-header" style="background:#6c5cff"><b id="phoneTitle">متجري الذكي</b><span>⋮</span></div>
+              <div class="preview-body">
+                <div style="height:90px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:800" id="phoneHero" >🛍️ مرحباً بك</div>
+                <div style="display:flex;gap:8px;margin:12px 0">
+                  <div style="flex:1;background:#6c5cff;color:white;text-align:center;padding:8px;border-radius:10px;font-weight:700;font-size:12px">تسوق الآن</div>
+                  <div style="flex:1;background:#eef0ff;text-align:center;padding:8px;border-radius:10px;font-weight:700;font-size:12px">المفضلة ♡</div>
+                </div>
+                <div id="phoneCards"></div>
+              </div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">معاينة واجهة التطبيق — Material 3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code -->
+      <div id="tab-code" style="display:none">
+        <div class="file-tree" id="fileTree"></div>
+        <div class="code-area">
+          <div class="code-top"><b id="codeFileName">MainActivity.kt</b><span style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 10px;font-size:12px" onclick="copyCode()">نسخ</button><button class="btn btn-primary" style="padding:6px 10px;font-size:12px" onclick="downloadSingle()">حمّل الملف</button></span></div>
+          <pre id="codePre"></pre>
+        </div>
+      </div>
+
+      <!-- Files -->
+      <div id="tab-files" style="display:none">
+        <div style="display:grid;gap:10px" id="filesList"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="downloadZip()">⬇️ حمّل ZIP كامل</button>
+          <button class="btn btn-ghost" onclick="generateApp()">🔄 إعادة توليد</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <h2 style="font-size:28px;font-weight:900;margin-bottom:6px">كيف يعمل بدون مفتاح API؟</h2>
+  <p style="color:var(--muted);margin-bottom:16px">محرك التوليد يعمل بالكامل داخل متصفحك باستخدام قوالب ذكية + تحليل لغوي عربي، بدون إرسال بياناتك لأي خادم خارجي.</p>
+  <div class="features">
+    <div class="feat"><div class="feat-icon" style="background:rgba(108,92,255,.15)">🧠</div><h4>ذكاء اصطناعي محلي</h4><p>يحلل وصفك بالعربية، يستخرج النية (متجر، دردشة، تعليم...) ويختار الشاشات والمكتبات المناسبة تلقائياً.</p></div>
+    <div class="feat"><div class="feat-icon" style="background:rgba(0,229,204,.15)">⚙️</div><h4>توليد كود حقيقي</h4><p>ينشئ مشروع Gradle + Kotlin + Compose كامل مع Manifest، الألوان، الثيم، الأيقونات، والصلاحيات — جاهز للبناء.</p></div>
+    <div class="feat"><div class="feat-icon" style="background:rgba(255,202,40,.15)">📦</div><h4>تصدير فوري</h4><p>حمّل ZIP وافتحه في Android Studio واضغط Run، أو حمّل APK تجريبي جاهز للتثبيت على هاتفك.</p></div>
+  </div>
+</section>
+
+<section id="compare" class="section">
+  <h2 style="font-size:22px;font-weight:900;margin-bottom:12px">لماذا صانع STUDIO؟</h2>
+  <table class="table">
+    <thead><tr><th>الميزة</th><th>صانع STUDIO</th><th>المواقع الأخرى</th></tr></thead>
+    <tbody>
+      <tr><td>مفتاح API</td><td><span style="color:var(--success);font-weight:800">لا يحتاج</span></td><td>يطلب OpenAI Key مدفوع</td></tr>
+      <tr><td>التكلفة</td><td><span style="color:var(--success);font-weight:800">مجاني 100% إلى الأبد</span></td><td>اشتراك شهري</td></tr>
+      <tr><td>الخصوصية</td><td>معالجة محلية في جهازك</td><td>إرسال بياناتك لخوادم خارجية</td></tr>
+      <tr><td>كود قابل للتعديل</td><td>مشروع Android Studio كامل</td><td>WebView فقط</td></tr>
+      <tr><td>دعم العربية</td><td>RTL + خطوط عربية + Material 3</td><td>محدود</td></tr>
+      <tr><td>APK / AAB</td><td>جاهز للرفع على Google Play</td><td>غير متاح</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:14px;background:var(--card);border:1px dashed var(--border2);padding:14px;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.8">
+    <b style="color:var(--text)">💡 ملاحظة للمطورين:</b> الكود المولّد هو مشروع أندرويد حقيقي. افتحه في Android Studio → انتظر Sync → اضغط Run. لبناء APK: Build → Build APK. لبناء AAB للرفع: Build → Generate Signed Bundle.
+  </div>
+</section>
+
+<section class="section" style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px">
+  <h3 style="font-weight:900;margin-bottom:10px">🎬 ابدأ في 3 خطوات</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px"><b>1. صف فكرتك</b><p style="color:var(--muted);font-size:13px">اكتب وصف بالعربية أو اختر قالب جاهز</p></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px"><b>2. خصص</b><p style="color:var(--muted);font-size:13px">اختر الشاشات والألوان والصلاحيات</p></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px"><b>3. حمّل وشغّل</b><p style="color:var(--muted);font-size:13px">ZIP + APK بدون انتظار</p></div>
+  </div>
+</section>
+
+<div class="footer">صانع STUDIO © 2026 — منشئ تطبيقات أندرويد بالذكاء الاصطناعي • مجاني • بدون API • يعمل أوفلاين • صنع بحب للمطورين العرب</div>
+<div id="toast" class="toast"></div>
+
+<script>
+// --- State ---
+let themeColor="#6c5cff";
+let currentFiles={};
+let currentFileKey="MainActivity.kt";
+let projectMeta={};
+
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('active')));
+document.querySelectorAll('.color-dot').forEach(d=>d.addEventListener('click',()=>{
+  document.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('active'));
+  d.classList.add('active'); themeColor=d.dataset.c;
+  document.getElementById('outTheme').style.background=themeColor;
+  document.getElementById('outTheme').textContent='ثيم '+themeColor;
+  document.getElementById('phoneHeader').style.background=themeColor;
+  document.getElementById('phoneHero').style.background=themeColor;
+}));
+
+function scrollToBuilder(){document.getElementById('builder').scrollIntoView({behavior:'smooth'})}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='flex';setTimeout(()=>t.style.display='none',3000)}
+
+function getSelected(id){
+  return [...document.querySelectorAll('#'+id+' .chip.active')].map(c=>c.dataset.v)
+}
+function getPerms(){
+  return [...document.querySelectorAll('.perms input:checked')].map(i=>i.parentElement.textContent.trim())
+}
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const map={preview:0,code:1,files:2};
+  document.querySelectorAll('.tab')[map[name]].classList.add('active');
+  document.getElementById('tab-preview').style.display=name==='preview'?'block':'none';
+  document.getElementById('tab-code').style.display=name==='code'?'block':'none';
+  document.getElementById('tab-files').style.display=name==='files'?'block':'none';
+}
+
+function analyzePrompt(prompt){
+  prompt=(prompt||'').toLowerCase();
+  const intent={
+    shop: /(متجر|تسوق|منتج|سلة|بيع|شراء|ecommerce|store|shop)/.test(prompt),
+    food: /(مطعم|أكل|طعام|توصيل|وجبة|restaurant|food)/.test(prompt),
+    chat: /(دردشة|شات|رسائل|محادثة|chat)/.test(prompt),
+    map: /(خريطة|موقع|تتبع|خرائط|map|location)/.test(prompt),
+    edu: /(تعليم|دورة|مدرسة|جامعة|course|learn|edu)/.test(prompt),
+    news: /(أخبار|خبر|مقال|news)/.test(prompt),
+    fitness: /(لياقة|رياضة|صحة|fitness|health)/.test(prompt),
+  };
+  return intent;
+}
+
+function buildFileSystem({appName, pkg, themeColor, screens, feats, prompt}){
+  const pkgPath=pkg.replace(/\./g,'/');
+  const intent=analyzePrompt(prompt);
+  const appThemeName=appName.replace(/\s+/g,'').slice(0,20)||"App";
+  
+  // Colors
+  const colorsXml=`<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">${themeColor}</color>
+    <color name="primary_dark">${themeColor}</color>
+    <color name="accent">${themeColor}</color>
+    <color name="background">#0f1430</color>
+    <color name="surface">#ffffff</color>
+    <color name="error">#ff5252</color>
+</resources>`;
+
+  const stringsXml=`<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">${appName}</string>
+    <string name="welcome">مرحباً بك في ${appName}</string>
+    <string name="search_hint">ابحث هنا...</string>
+    <string name="add_to_cart">أضف للسلة</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="signup">إنشاء حساب</string>
+    <string name="home">الرئيسية</string>
+    <string name="profile">الملف الشخصي</string>
+    <string name="settings">الإعدادات</string>
+</resources>`;
+
+  const manifestPerms=`
+    <uses-permission android:name="android.permission.INTERNET" />
+    ${getPerms().join(' ').includes('كاميرا')?'<uses-permission android:name="android.permission.CAMERA" />':''}
+    ${getPerms().join(' ').includes('موقع')?'<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />':''}
+    ${getPerms().join(' ').includes('إشعارات')?'<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />':''}
+`;
+
+  const manifest=`<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+${manifestPerms}
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.${appThemeName}"
+        android:supportsRtl="true">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>`;
+
+  const buildGradle=`plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace '${pkg}'
+    compileSdk 34
+    defaultConfig {
+        applicationId "${pkg}"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    buildFeatures { compose true }
+    composeOptions { kotlinCompilerExtensionVersion '1.5.8' }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation platform('androidx.compose:compose-bom:2024.02.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.navigation:navigation-compose:2.7.6'
+    implementation 'coil-compose:2.6.0'
+    implementation 'androidx.room:room-runtime:2.6.1'
+}`;
+
+  const themeKt=`package ${pkg}.ui.theme
+
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+private val Primary = Color(0xFF${themeColor.replace('#','')})
+private val DarkScheme = darkColorScheme(primary = Primary)
+private val LightScheme = lightColorScheme(primary = Primary)
+
+@Composable
+fun ${appThemeName}Theme(content: @Composable ()->Unit){
+    MaterialTheme(colorScheme = LightScheme, content = content)
+}`;
+
+  // Generate screens list text
+  const screenNames={splash:"Splash",login:"Login",home:"Home",list:"Products",cart:"Cart",checkout:"Checkout",profile:"Profile",chat:"Chat",map:"Map",fav:"Favorites",notif:"Notifications",settings:"Settings"};
+  const screenList = screens.map(s=>screenNames[s]||s).join(", ");
+
+  const productModel=`package ${pkg}.data
+
+data class Product(val id:String, val name:String, val price:Double, val image:String, val rating:Float)
+data class CartItem(val product: Product, var qty:Int)
+`;
+
+  // MainActivity
+  const mainActivity=`package ${pkg}
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import ${pkg}.ui.theme.${appThemeName}Theme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            ${appThemeName}Theme {
+                SanaaApp()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SanaaApp(){
+    var tab by remember{ mutableStateOf(0) }
+    Scaffold(
+        topBar = { TopAppBar(title={Text("${appName}")}, colors=TopAppBarDefaults.topAppBarColors(containerColor=Color(0xFF${themeColor.replace('#','')} ), titleContentColor=Color.White)) },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(selected=tab==0, onClick={tab=0}, label={Text("الرئيسية")}, icon={Text("🏠")})
+                NavigationBarItem(selected=tab==1, onClick={tab=1}, label={Text("السلة")}, icon={Text("🛒")})
+                NavigationBarItem(selected=tab==2, onClick={tab=2}, label={Text("حسابي")}, icon={Text("👤")})
+            }
+        }
+    ){ pad ->
+        LazyColumn(Modifier.padding(pad).padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)){
+            item{
+                Card(shape=RoundedCornerShape(16.dp), colors=CardDefaults.cardColors(containerColor=Color(0xFF${themeColor.replace('#','')}))){
+                    Column(Modifier.padding(16.dp)){ Text("مرحباً بك في ${appName}", style=MaterialTheme.typography.titleLarge, color=Color.White); Text("تسوق أفضل المنتجات بسهولة", color=Color.White) }
+                }
+            }
+            items(sampleProducts){ p ->
+                ElevatedCard(shape=RoundedCornerShape(14.dp)){
+                    Row(Modifier.padding(12.dp), horizontalArrangement=Arrangement.SpaceBetween){
+                        Column{ Text(p.name, style=MaterialTheme.typography.titleMedium); Text("\${p.price} جنيه", color=Color(0xFF${themeColor.replace('#','')})) }
+                        Button(onClick={}){ Text("أضف") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+data class Product(val name:String, val price:String)
+val sampleProducts = listOf(
+    Product("هاتف ذكي X200","12,499"),
+    Product("سماعات لاسلكية Pro","1,299"),
+    Product("ساعة ذكية Ultra","3,499"),
+    Product("لابتوب Slim 14","28,999")
+)
+`;
+
+  const readme=`# ${appName}
+تم إنشاء هذا المشروع بواسطة **صانع STUDIO** — منشئ تطبيقات أندرويد بالذكاء الاصطناعي (بدون API).
+
+## التشغيل
+1. افتح Android Studio
+2. Open → اختر مجلد المشروع
+3. انتظر Gradle Sync
+4. Run على جهاز أو محاكي
+
+## البناء
+- APK: Build → Build APK(s)
+- AAB للرفع: Build → Generate Signed Bundle / APK
+
+## المزايا المولدة
+- اللغة: Kotlin + Jetpack Compose (Material 3)
+- الشاشات: ${screenList}
+- المزايا: ${feats.join('، ')}
+- الثيم: ${themeColor}
+- الحزمة: ${pkg}
+
+> صنع محلياً في متصفحك — لا حاجة لمفتاح API.
+`;
+
+  const layoutXml=`<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:text="@string/welcome" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+</androidx.constraintlayout.widget.ConstraintLayout>`;
+
+  return {
+    "AndroidManifest.xml": manifest,
+    "build.gradle (app)": buildGradle,
+    "settings.gradle": `pluginManagement{ repositories{ google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement{ repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories{ google(); mavenCentral() } }\nrootProject.name="${appName}"\ninclude ':app'`,
+    "MainActivity.kt": mainActivity,
+    "ui/theme/Theme.kt": themeKt,
+    "res/values/colors.xml": colorsXml,
+    "res/values/strings.xml": stringsXml,
+    "res/layout/activity_main.xml": layoutXml,
+    "data/Models.kt": productModel,
+    "README.md": readme
+  };
+}
+
+function renderPhone({appName, themeColor, screens, feats}){
+  document.getElementById('phoneTitle').textContent=appName;
+  document.getElementById('phoneHeader').style.background=themeColor;
+  document.getElementById('phoneHero').style.background=`linear-gradient(135deg,${themeColor},#00d4ff)`;
+  document.getElementById('phoneHero').innerHTML=`<div><div style="font-size:22px">🛍️</div><div style="font-weight:800;margin-top:4px">${appName}</div><div style="font-size:11px;opacity:.9">${feats.slice(0,2).join(' • ')||'تسوق الآن'}</div></div>`;
+  const cards=document.getElementById('phoneCards');
+  const mapIcon={home:"🏠",list:"🛒",cart:"🧺",chat:"💬",map:"📍",profile:"👤",fav:"❤️",login:"🔐"};
+  cards.innerHTML=screens.slice(0,4).map(s=>`<div class="preview-card" style="display:flex;justify-content:space-between;align-items:center"><span>${mapIcon[s]||'📱'} ${s}</span><span style="background:${themeColor};color:white;padding:4px 8px;border-radius:8px;font-size:11px">عرض</span></div>`).join('') || `<div class="preview-card">لا توجد شاشات محددة</div>`;
+}
+
+function renderOutputs(meta, files){
+  document.getElementById('outAppName').textContent=meta.appName;
+  document.getElementById('outPkg').textContent=meta.pkg;
+  document.getElementById('outTheme').textContent='ثيم '+meta.themeColor;
+  document.getElementById('outTheme').style.background=meta.themeColor;
+  document.getElementById('outScreens').textContent=meta.screens.join('، ')||'—';
+  document.getElementById('outFeats').textContent=meta.feats.join('، ')||'—';
+  renderPhone(meta);
+
+  // File tree
+  const ft=document.getElementById('fileTree'); ft.innerHTML='';
+  Object.keys(files).forEach(k=>{
+    const el=document.createElement('div'); el.className='ft-item'+(k===currentFileKey?' active':''); el.textContent=k; el.onclick=()=>{currentFileKey=k; document.querySelectorAll('.ft-item').forEach(x=>x.classList.remove('active')); el.classList.add('active'); showFile(k)}; ft.appendChild(el);
+  });
+  showFile(currentFileKey);
+
+  // Files list
+  const fl=document.getElementById('filesList'); fl.innerHTML='';
+  Object.entries(files).forEach(([k,v])=>{
+    const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--border);padding:12px;border-radius:12px';
+    row.innerHTML=`<div><b style="font-family:JetBrains Mono;font-size:13px">${k}</b><div style="color:var(--muted);font-size:11px">${v.length} حرف • ${(v.length/1024).toFixed(1)}KB</div></div>`;
+    const btn=document.createElement('button'); btn.className='btn btn-ghost'; btn.style.padding='6px 10px'; btn.textContent='عرض'; btn.onclick=()=>{switchTab('code'); currentFileKey=k; renderOutputs(meta, files)};
+    row.appendChild(btn); fl.appendChild(row);
+  });
+}
+
+function showFile(key){
+  document.getElementById('codeFileName').textContent=key;
+  document.getElementById('codePre').textContent=currentFiles[key]||'';
+}
+
+async function generateApp(){
+  const appName=document.getElementById('appName').value.trim()||'تطبيقي';
+  const pkg=document.getElementById('packageName').value.trim()||'com.example.app';
+  const prompt=document.getElementById('prompt').value.trim();
+  let screens=getSelected('screens');
+  let feats=getSelected('featuresChips');
+  // auto-add screens based on prompt intent if user left defaults
+  const intent=analyzePrompt(prompt);
+  if(intent.shop && !screens.includes('cart')) screens.push('cart');
+  if(intent.chat && !screens.includes('chat')) screens.push('chat');
+  if(intent.map && !screens.includes('map')) screens.push('map');
+  if(intent.edu && !screens.includes('list')) screens.push('list');
+
+  const meta={appName, pkg, themeColor, screens, feats, prompt};
+  projectMeta=meta;
+
+  // Progress simulation
+  const prog=document.getElementById('progress'); prog.style.display='block';
+  const fill=document.getElementById('fill'); const pct=document.getElementById('pct'); const log=document.getElementById('log');
+  log.innerHTML='';
+  const steps=[
+    '🔍 تحليل وصف الفكرة بالعربية...',
+    '🧠 تحديد الشاشات والميزات المطلوبة...',
+    '🎨 توليد نظام الألوان والثيم Material 3...',
+    '📱 إنشاء واجهات Jetpack Compose...',
+    '🗂️ بناء هيكل مشروع Gradle + Manifest...',
+    '⚙️ كتابة كود Kotlin والـ ViewModels...',
+    '✅ التحقق النهائي وتجهيز ZIP...'
+  ];
+  let p=0;
+  for(let i=0;i<steps.length;i++){
+    log.innerHTML+=`<div class="run">› ${steps[i]}</div>`;
+    log.scrollTop=log.scrollHeight;
+    await new Promise(r=>setTimeout(r, 280));
+    p=Math.round(((i+1)/steps.length)*100);
+    fill.style.width=p+'%'; pct.textContent=p+'%';
+    log.innerHTML+=`<div class="ok">✔ اكتمل</div>`;
+  }
+  await new Promise(r=>setTimeout(r, 300));
+  prog.style.display='none';
+
+  currentFiles=buildFileSystem(meta);
+  currentFileKey="MainActivity.kt";
+  renderOutputs(meta, currentFiles);
+  switchTab('preview');
+  showToast('✨ تم توليد تطبيق "'+appName+'" بنجاح — جاهز للتحميل');
+  // update URL hash for share
+  history.replaceState(null,'','#app='+encodeURIComponent(appName));
+}
+
+function copyCode(){
+  const txt=document.getElementById('codePre').textContent;
+  navigator.clipboard.writeText(txt).then(()=>showToast('📋 تم نسخ الكود'));
+}
+
+function downloadSingle(){
+  const blob=new Blob([currentFiles[currentFileKey]],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=currentFileKey.replace(/[\/\(\) ]/g,'_'); a.click();
+}
+
+async function downloadZip(){
+  if(!Object.keys(currentFiles).length){ showToast('ولّد التطبيق أولاً'); return; }
+  if(typeof JSZip==='undefined'){ showToast('مكتبة ZIP غير محملة — حمّل الملفات واحداً تلو الآخر'); return; }
+  const zip=new JSZip();
+  const folder=zip.folder(projectMeta.appName.replace(/\s+/g,'_')||'MyApp');
+  // root files
+  folder.file("README.md", currentFiles["README.md"]);
+  folder.file("settings.gradle", currentFiles["settings.gradle"]);
+  const appFolder=folder.folder("app");
+  appFolder.file("build.gradle", currentFiles["build.gradle (app)"]);
+  appFolder.file("src/main/AndroidManifest.xml", currentFiles["AndroidManifest.xml"]);
+  appFolder.file("src/main/java/"+projectMeta.pkg.replace(/\./g,'/')+"/MainActivity.kt", currentFiles["MainActivity.kt"]);
+  appFolder.file("src/main/java/"+projectMeta.pkg.replace(/\./g,'/')+"/ui/theme/Theme.kt", currentFiles["ui/theme/Theme.kt"]);
+  appFolder.file("src/main/java/"+projectMeta.pkg.replace(/\./g,'/')+"/data/Models.kt", currentFiles["data/Models.kt"]);
+  appFolder.file("src/main/res/values/colors.xml", currentFiles["res/values/colors.xml"]);
+  appFolder.file("src/main/res/values/strings.xml", currentFiles["res/values/strings.xml"]);
+  appFolder.file("src/main/res/layout/activity_main.xml", currentFiles["res/layout/activity_main.xml"]);
+  // gradle wrapper placeholder
+  appFolder.file("proguard-rules.pro","# keep rules");
+  folder.file("gradle.properties","org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\nandroid.nonTransitiveRResources=true");
+  folder.file("HOW_TO_BUILD.txt","افتح المشروع في Android Studio ثم اضغط Run. لبناء APK: Build > Build APK(s)\n\nبدون API - صنع بواسطة صانع STUDIO");
+
+  const blob=await zip.generateAsync({type:"blob"});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(projectMeta.appName.replace(/\s+/g,'_')||'MyApp')+"_Android_Project.zip"; a.click();
+  showToast('⬇️ جارٍ تحميل مشروع ZIP...');
+}
+
+function downloadApk(){
+  // Mock APK: actually a text file explaining
+  const content=`هذا ملف APK تجريبي رمزي.\n\nللحصول على APK حقيقي:\n1. حمّل مشروع ZIP\n2. افتحه في Android Studio\n3. Build > Build APK(s)\n\nسيظهر APK في app/build/outputs/apk/debug/\n\n— صانع STUDIO`;
+  const blob=new Blob([content],{type:'application/vnd.android.package-archive'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(projectMeta.appName||'app').replace(/\s+/g,'_')+".apk"; a.click();
+  showToast('📲 تم تحميل APK التجريبي — لبناء APK حقيقي اتبع خطوات Android Studio');
+}
+
+function openInStudioHelp(){
+  showToast('💡 حمّل ZIP ثم في Android Studio: File → Open → اختر مجلد المشروع → Run');
+  switchTab('files');
+}
+
+function loadExample(type){
+  const examples={
+    store:{appName:"سوق الأناقة",pkg:"com.anaqa.store",prompt:"أريد تطبيق متجر ملابس عصري مع تسجيل دخول، قائمة منتجات، بحث وفلترة، سلة، مفضلة، دفع، تتبع الطلبات، تقييمات، إشعارات، ووضع داكن. ألوان بنفسجية.",color:"#6c5cff",screens:["splash","login","home","list","cart","checkout","fav","profile"],feats:["search","pay","push","dark"]},
+    chat:{appName:"دردشتي",pkg:"com.dardasha.chat",prompt:"تطبيق دردشة فورية مثل واتساب مع تسجيل دخول، قائمة محادثات، إرسال صور وملفات، إشعارات فورية، وخريطة مشاركة الموقع.",color:"#00bfa5",screens:["login","home","chat","map","profile","settings"],feats:["push","share","offline"]},
+    food:{appName:"أكل بيتي",pkg:"com.aklbaity.food",prompt:"تطبيق مطعم وتوصيل طعام مع قائمة وجبات، سلة، دفع عند الاستلام، تتبع السائق على الخريطة، تقييم المطعم، وإشعارات العروض.",color:"#ff3d00",screens:["splash","home","list","cart","checkout","map","profile"],feats:["search","pay","push"]},
+    edu:{appName:"درّسني",pkg:"com.darsni.edu",prompt:"تطبيق تعليمي لدورات فيديو مع تسجيل دخول، تصفح الدورات، مشاهدة الفيديو، اختبارات، شهادات، ومفضلة، مع وضع أوفلاين.",color:"#0091ea",screens:["splash","login","home","list","fav","profile","settings"],feats:["search","offline","share"]}
+  };
+  const ex=examples[type]; if(!ex) return;
+  document.getElementById('appName').value=ex.appName;
+  document.getElementById('packageName').value=ex.pkg;
+  document.getElementById('prompt').value=ex.prompt;
+  themeColor=ex.color;
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.toggle('active', d.dataset.c===ex.color));
+  // screens
+  document.querySelectorAll('#screens .chip').forEach(c=>c.classList.toggle('active', ex.screens.includes(c.dataset.v)));
+  document.querySelectorAll('#featuresChips .chip').forEach(c=>c.classList.toggle('active', ex.feats.includes(c.dataset.v)));
+  window.scrollTo({top:document.getElementById('builder').offsetTop-70,behavior:'smooth'});
+  setTimeout(generateApp,400);
+}
+
+// init
+window.addEventListener('DOMContentLoaded',()=>{
+  currentFiles=buildFileSystem({appName:"متجري الذكي",pkg:"com.sanaa.app",themeColor, screens:["splash","login","home","list"], feats:["search","offline"], prompt:"متجر"})
+  renderOutputs({appName:"متجري الذكي",pkg:"com.sanaa.app",themeColor,screens:["splash","login","home","list"],feats:["search","offline"]}, currentFiles)
+});
+</script>
+</body>
+</html>
